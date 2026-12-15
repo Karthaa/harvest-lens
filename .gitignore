@@ -1,0 +1,8 @@
+# built by pipeline/train.py
+data.json
+model.json
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+.vercel
