@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harvest Lens: crop yield forecasting for India</title>
+<meta name="description" content="Harvest Lens: crop yield analytics and a walk-forward-tested yield forecasting model for India, 1997 to 2019.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 24V9" stroke="#f2b134" stroke-width="2" stroke-linecap="round"/><path d="M13 9c0-4 2-6 5-7 0 4-2 6-5 7zM13 14c0-4-2-6-5-7 0 4 2 6 5 7zM13 14c0-4 2-6 5-7 0 4-2 6-5 7zM13 19c0-4-2-6-5-7 0 4 2 6 5 7zM13 19c0-4 2-6 5-7 0 4-2 6-5 7z" fill="#f2b134"/></svg>Harvest Lens</a>
+  <div class="links"><a href="#top">Overview</a><a href="#states">States</a><a href="#climate">Season &amp; rain</a><a href="#crops">Crops</a><a href="#estimate">Forecast</a><a href="#model">Model</a><a href="#data">Data</a></div>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <div class="filters">
+    <label>Crop<select id="fCrop"></select></label>
+    <label>State<select id="fState"></select></label>
+    <label>Season<select id="fSeason"></select></label>
+  </div>
+  <div id="loading">Loading 23 years of crop records…</div>
+  <div class="hero-grid" id="heroGrid" hidden>
+    <div>
+      <h1 id="headline"></h1>
+      <p class="lede" id="lede"></p>
+      <div class="kpis" id="kpis"></div>
+    </div>
+    <div class="chartcard">
+      <div class="cap"><span id="trendCap">Yield per hectare, by year</span><span id="unitCap"></span></div>
+      <svg id="trend" class="dark" role="img" aria-label="Yield trend chart"></svg>
+    </div>
+  </div>
+</div></header>
+
+<main>
+<section id="states"><div class="wrap">
+  <div class="sec-head"><div><h2 id="statesTitle">Where it grows best</h2><p id="statesSub"></p></div></div>
+  <div class="two">
+    <div class="card"><h3>Yield by state</h3><p class="sub">Average of the last five recorded years, 2015 to 2019. Pick a state to focus on it.</p><div class="bars" id="stateBars"></div></div>
+    <div class="card"><h3>Area harvested by state</h3><p class="sub">Share of the national area for this crop, 2015 to 2019</p><div class="bars" id="areaBars"></div></div>
+  </div>
+</div></section>
+
+<section id="climate" class="alt"><div class="wrap">
+  <div class="sec-head"><div><h2 id="climateTitle">Seasons and rainfall</h2><p>Which sowing season carries the crop, and how yield moves with the year's rainfall.</p></div></div>
+  <div class="two">
+    <div class="card"><h3>Season mix</h3><p class="sub" id="seasonSub"></p><div class="bars" id="seasonBars"></div></div>
+    <div class="card"><h3>Rainfall against yield</h3><p class="sub">Each dot is one state in one year. Click a dot to focus on that state.</p><svg id="scatter" role="img" aria-label="Rainfall against yield scatter chart"></svg><div class="legend" id="scLegend"></div></div>
+  </div>
+</div></section>
+
+<section id="crops"><div class="wrap">
+  <div class="sec-head"><div><h2 id="cropsTitle">What else grows here</h2><p id="cropsSub"></p></div></div>
+  <div class="card"><div class="crow head"><span>Crop</span><span>Share of farmed area, 2015 to 2019</span><span>Yield</span><span>Since start</span></div><div id="cropRows"></div></div>
+</div></section>
+
+<section id="estimate" class="alt"><div class="wrap">
+  <div class="sec-head"><div><h2>Forecast next season's yield</h2><p>A gradient-boosted model that starts from last season's yield and learns how much to adjust it, using the series' recent trend, its long-run history and rainfall. Pick a crop, place and season, set the rainfall you expect, and enter a field size.</p></div></div>
+  <div class="est">
+    <form id="estForm" class="card">
+      <label>Crop<select id="eCrop"></select></label>
+      <label>State<select id="eState"></select></label>
+      <label>Season<select id="eSeason"></select></label>
+      <label><span>Expected rainfall: <b id="eRainV"></b> mm <small id="eRainN"></small></span><input id="eRain" type="range" min="200" max="4000" step="10" class="rng"></label>
+      <label>Field size, hectares<input id="eArea" type="number" min="0.1" step="0.1" value="2.5" inputmode="decimal"></label>
+    </form>
+    <div class="result" id="estOut"></div>
+  </div>
+  <div class="two" style="margin-top:clamp(20px,3vw,32px)">
+    <div class="card"><h3>What drove this forecast</h3><p class="sub">The inputs the model saw for your selection</p><div id="why"></div></div>
+    <div class="card"><h3>Rainfall response</h3><p class="sub">Forecast for this crop, state and season as rainfall changes. The dot is your setting.</p><svg id="resp" role="img" aria-label="Forecast yield across rainfall"></svg></div>
+  </div>
+</div></section>
+
+<section id="model"><div class="wrap">
+  <div class="sec-head"><div><h2 id="modelTitle">How well it forecasts</h2><p id="modelSub"></p></div></div>
+  <div class="two">
+    <div class="card"><h3>Six approaches, same test</h3><p class="sub">Share of forecasts within 20% of the actual yield, 2012 to 2019</p><div class="bars" id="cmpBars"></div><div class="tablebox" style="margin-top:16px;max-height:none"><table id="cmpTbl"></table></div></div>
+    <div class="card"><h3>Year by year</h3><p class="sub">Forecasts within 20% of actual: the model against last season's yield</p><svg id="yearChart" role="img" aria-label="Accuracy by year"></svg>
+      <h3 style="margin-top:20px">What moves the model</h3><p class="sub">Rise in forecast error when each group of inputs is shuffled, averaged over the test years</p><div class="bars" id="impBars"></div></div>
+  </div>
+</div></section>
+
+<section id="data"><div class="wrap">
+  <div class="sec-head"><div><h2>The numbers behind it</h2><p id="tableSub"></p></div></div>
+  <div class="tablebox"><table class="stack" id="tbl"></table></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div><b>Harvest Lens</b><br>Crop yield analytics and forecasting for India, 1997 to 2019.<br>Rebuilt from our Smart India Hackathon prototype (Team Error404, 4th place).</div>
+  <div id="srcNote">Data: <code>crop_yield.csv</code>, state-level area, production and rainfall records.<br>Yield is total production divided by total area harvested. Coconut is recorded in nuts, not tonnes.</div>
+</div></footer>
+<div id="tip" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
