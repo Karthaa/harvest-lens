@@ -154,7 +154,7 @@ Cleaning, all in `pipeline/features.py`:
 
 - Rows with zero area or zero production are dropped.
 - A yield more than 3x above or below the median of the same crop, state and season (with at least 3 records) is treated as a data-entry error and dropped. With the zero-production rows, this removes 473 rows.
-- Coconut is reported in nuts, not tonnes, so its yield is shown as nuts per hectare.
+- Not every crop is in tonnes. Coconut is in nuts, cotton in bales of 170 kg, and jute and mesta in bales of 180 kg, the units Indian crop statistics use. The site shows each crop in its own unit. Errors are relative, so this does not affect the scores.
 - The fertilizer and pesticide columns are a single national rate multiplied by area, so they carry no information about a field and are not used.
 
 ## Limitations

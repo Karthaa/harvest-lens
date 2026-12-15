@@ -11,7 +11,10 @@ const tip=$('#tip');
 const showTip=(e,html)=>{tip.innerHTML=html;tip.style.opacity=1;const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;tip.style.left=x+'px';tip.style.top=y+'px'};
 const hideTip=()=>{tip.style.opacity=0};
 
-const unit=()=>D.crops[S.crop]==='Coconut'?'nuts/ha':'t/ha';
+// Units of the source data. Everything not listed here is in tonnes.
+const UNITS={Coconut:'nuts','Cotton(lint)':'bales',Jute:'bales',Mesta:'bales'};
+const unitOf=name=>UNITS[name]||'t';
+const unit=()=>unitOf(D.crops[S.crop])+'/ha';
 const crop=()=>D.crops[S.crop];
 
 function filt(o){const c=o.crop,st=o.state,se=o.season;return D.rows.filter(r=>r[0]===c&&(st===ALL||r[3]===st)&&(se===ALL||r[2]===se))}
@@ -115,7 +118,7 @@ function render(){
     k.push({l:`Yield, ${L.y}`,v:`${nf(L.yld,dp(L.yld))} ${u}`,s:d==null?'':`${d>=0?'▲':'▼'} ${nf(Math.abs(d),1)}% on ${P.y}`});
     k.push({l:S.state===ALL?'States growing it':`Against India, ${L.y}`,v:S.state===ALL?String(new Set(rows.filter(r=>r[1]===L.y).map(r=>r[3])).size):(NL?`${L.yld>=NL.yld?'+':'−'}${nf(Math.abs(L.yld/NL.yld-1)*100)}%`:'–'),s:S.state===ALL?'reporting this crop':(NL?`national ${nf(NL.yld,dp(NL.yld))} ${u}`:'')});
     k.push({l:`Area harvested, ${L.y}`,v:`${big(L.area)} ha`,s:`${nf(L.area/(mean(v.map(d=>d.area))||1)*100-100)}% vs the ${v.length}-year average`.replace(/^(\d)/,'+$1')});
-    k.push({l:`Production, ${L.y}`,v:`${big(L.prod)} ${c==='Coconut'?'nuts':'t'}`,s:`rainfall ${nf(L.rain)} mm`});
+    k.push({l:`Production, ${L.y}`,v:`${big(L.prod)} ${unitOf(c)}`,s:`rainfall ${nf(L.rain)} mm`});
   }
   $('#kpis').innerHTML=k.map(x=>`<div class="kpi"><div class="k-lab">${esc(x.l)}</div><div class="k-val">${esc(x.v)}</div><div class="k-sub">${esc(x.s)}</div></div>`).join('');
   /* trend */
@@ -151,16 +154,16 @@ function render(){
   const here=D.rows.filter(r=>(S.state===ALL||r[3]===S.state)&&(S.season===ALL||r[2]===S.season)),cm=new Map();
   for(const r of here){let a=cm.get(r[0]);if(!a)cm.set(r[0],a={a:0,y:new Map()});if(r[1]>=2015)a.a+=r[4];let yy=a.y.get(r[1]);if(!yy)a.y.set(r[1],yy={a:0,p:0});yy.a+=r[4];yy.p+=r[5]}
   const cT=[...cm.values()].reduce((s,a)=>s+a.a,0);
-  const cl=[...cm].filter(([,a])=>a.a>0).map(([k,a])=>{const yv=[...a.y].sort((x,y)=>x[0]-y[0]).map(([,b])=>b.p/b.a);const nuts=D.crops[k]==='Coconut';
-    const ch=yv.length>=6?(mean(yv.slice(-3))/mean(yv.slice(0,3))-1)*100:null;return{k,n:D.crops[k],sh:a.a/cT*100,y:yv[yv.length-1],ch,nuts}}).sort((a,b)=>b.sh-a.sh);
+  const cl=[...cm].filter(([,a])=>a.a>0).map(([k,a])=>{const yv=[...a.y].sort((x,y)=>x[0]-y[0]).map(([,b])=>b.p/b.a);const un=unitOf(D.crops[k]);
+    const ch=yv.length>=6?(mean(yv.slice(-3))/mean(yv.slice(0,3))-1)*100:null;return{k,n:D.crops[k],sh:a.a/cT*100,y:yv[yv.length-1],ch,un}}).sort((a,b)=>b.sh-a.sh);
   const cTop=cl.slice(0,10);if(!cTop.some(c=>c.k===S.crop)){const me=cl.find(c=>c.k===S.crop);if(me)cTop.push(me)}
   const cMax=Math.max(...cTop.map(c=>c.sh));
-  $('#cropRows').innerHTML=cTop.map(c=>`<button type="button" class="crow${c.k===S.crop?' me':''}" data-crop="${c.k}"><span>${esc(c.n)}</span><span class="t"><span class="f" style="width:${(c.sh/cMax*100).toFixed(1)}%"></span></span><span>${nf(c.y,dp(c.y))} ${c.nuts?'nuts':'t'}/ha</span><span class="${c.ch==null?'':c.ch>=0?'up':'dn'}">${c.ch==null?'–':(c.ch>=0?'▲ ':'▼ ')+nf(Math.abs(c.ch))+'%'}</span></button>`).join('')||'<div class="empty">No records for this selection.</div>';
+  $('#cropRows').innerHTML=cTop.map(c=>`<button type="button" class="crow${c.k===S.crop?' me':''}" data-crop="${c.k}"><span>${esc(c.n)}</span><span class="t"><span class="f" style="width:${(c.sh/cMax*100).toFixed(1)}%"></span></span><span>${nf(c.y,dp(c.y))} ${c.un}/ha</span><span class="${c.ch==null?'':c.ch>=0?'up':'dn'}">${c.ch==null?'–':(c.ch>=0?'▲ ':'▼ ')+nf(Math.abs(c.ch))+'%'}</span></button>`).join('')||'<div class="empty">No records for this selection.</div>';
   $('#cropsTitle').textContent=cl.length?`${cl[0].n} covers ${nf(cl[0].sh)}% of farmed area in ${stName}`:'What else grows here';
   $('#cropsSub').textContent=`The ten largest crops by area${seName?' in the'+seName+' season':''}, with the latest yield and the change since the start of the record. Pick one to switch the whole dashboard to it.`;
   /* table */
   $('#tableSub').textContent=`${c}${seName}, ${stName}: every recorded year, newest first.`;
-  $('#tbl').innerHTML=`<thead><tr><th>Year</th><th>Area, ha</th><th>Production, ${c==='Coconut'?'nuts':'t'}</th><th>Yield, ${u}</th><th>Rainfall, mm</th></tr></thead><tbody>${[...ys].reverse().map(d=>`<tr><td>${d.y}</td><td>${nf(d.area)}</td><td>${nf(d.prod)}</td><td>${nf(d.yld,dp(d.yld))}</td><td>${nf(d.rain)}</td></tr>`).join('')}</tbody>`;
+  $('#tbl').innerHTML=`<thead><tr><th>Year</th><th>Area, ha</th><th>Production, ${unitOf(c)}</th><th>Yield, ${u}</th><th>Rainfall, mm</th></tr></thead><tbody>${[...ys].reverse().map(d=>`<tr><td>${d.y}</td><td>${nf(d.area)}</td><td>${nf(d.prod)}</td><td>${nf(d.yld,dp(d.yld))}</td><td>${nf(d.rain)}</td></tr>`).join('')}</tbody>`;
 }
 
 /* ---------- yield model ---------- */
@@ -190,7 +193,7 @@ function estFill(keepSeason){
   estimate();
 }
 function estimate(){
-  const out=$('#estOut'),c=D.crops[E.crop],u=c==='Coconut'?'nuts':'t';
+  const out=$('#estOut'),c=D.crops[E.crop],u=unitOf(c);
   if(!seasonsFor(E.crop,E.state).length){out.innerHTML=`<div class="k-lab">No history here</div><p>${esc(D.states[E.state])} has no recorded ${esc(c.toLowerCase())}, so there is nothing local to forecast from. Pick another state.</p>`;$('#resp').innerHTML='';$('#why').innerHTML='';return}
   const area=Math.max(0,parseFloat($('#eArea').value)||0),rain=+$('#eRain').value;E.rain=rain;
   const fx=feats(E.crop,E.state,E.season,rain),t=forecast(fx),y=Math.exp(t),lo=Math.exp(t+M.band[0]),hi=Math.exp(t+M.band[1]);
