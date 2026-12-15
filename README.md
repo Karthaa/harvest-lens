@@ -2,7 +2,7 @@
 
 **Crop yield forecasting for India.** An interactive dashboard over 23 years of state-level crop records, and a gradient-boosted model that forecasts next season's yield for any crop, state and season, tested the honest way: on years it never saw.
 
-**Live demo:** https://harvest-lens.vercel.app
+**Live demo:** https://harvest-lens-opal.vercel.app
 
 ## Background
 
