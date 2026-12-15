@@ -1,0 +1,40 @@
+name: screenshots
+
+# Run by hand from the Actions tab. Builds the site, takes the README
+# screenshots with Playwright and commits them to docs/screenshots/.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r pipeline/requirements.txt
+      - name: Build the site
+        run: |
+          python pipeline/train.py data/crop_yield.csv dist
+          cp web/index.html web/style.css web/app.js dist/
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Take screenshots
+        run: |
+          python -m http.server -d dist 8000 &
+          sleep 2
+          node scripts/screenshots.mjs http://localhost:8000 docs/screenshots
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots
+          git diff --cached --quiet || git commit -m "Update README screenshots"
+          git push
