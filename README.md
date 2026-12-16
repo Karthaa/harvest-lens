@@ -227,6 +227,7 @@ vercel.json                build and security headers
 </p>
 
 <p align="center">
+  <a href="https://sreehariskartha.vercel.app"><img src="https://img.shields.io/badge/Portfolio-sreehariskartha.vercel.app-10291D?style=flat-square" alt="Portfolio: sreehariskartha.vercel.app"></a>
   <a href="https://www.linkedin.com/in/sreehariskartha/"><img src="https://img.shields.io/badge/LinkedIn-sreehariskartha-0A66C2?style=flat-square" alt="LinkedIn: sreehariskartha"></a>
   <a href="https://github.com/Karthaa"><img src="https://img.shields.io/badge/GitHub-Karthaa-181717?style=flat-square&logo=github" alt="GitHub: Karthaa"></a>
 </p>
